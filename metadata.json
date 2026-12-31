@@ -1,0 +1,6 @@
+{
+  "name": "ANTONI Angkot Teluknaga 3D",
+  "description": "Simulator supir angkot open-world 3D Kecamatan Teluknaga, Tangerang untuk Android dan PC dengan grafik PBR, refleksi planar, volumetric light, bloom, dan animasi reaksi sinematik.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

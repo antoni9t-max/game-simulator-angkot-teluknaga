@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ANTONI ANGKOT SIMULATOR TELUKNAGA 3D</title>
+<style>
+:root{--glass:rgba(8,16,36,.88);--line:#31415f;--cyan:#00c8ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fc7ed;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;z-index:5;color:#fff;text-shadow:0 1px 2px #000}
+.top{top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.panel{background:var(--glass);border:1px solid #52627e;border-radius:15px;padding:10px 13px;box-shadow:0 5px 18px #0005;backdrop-filter:blur(7px)}
+.stats{min-width:220px;font-weight:700;font-size:14px;line-height:1.7}.yellow{color:#ffd52e}.green{color:#00e5a0}.map{width:125px;height:100px;position:relative;overflow:hidden;font-size:10px;background:#10243a}
+.map svg{width:100%;height:72px}.map b{color:#ffd52e}
+.menu{margin-top:7px;display:flex;gap:6px}.chip{background:#111c34;border:1px solid #52627e;border-radius:10px;padding:9px 12px;color:white;font-weight:bold}
+.bottom{bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.controls{display:flex;gap:8px;align-items:flex-end}.btn{border:2px solid #53627d;border-radius:17px;background:#111b32;color:#fff;font-weight:800;min-width:56px;height:66px;padding:8px 12px;font-size:17px;box-shadow:0 4px 10px #0005;touch-action:none}
+.btn:active,.btn.active{filter:brightness(1.5);transform:translateY(1px)}.steer{width:66px;height:66px;font-size:27px}.gas{background:#00a96c;border-color:#65e8bd;width:72px}.brake{background:#9b1635;border-color:#e46b86;width:68px}.small{height:43px;min-width:48px;font-size:12px;border-radius:11px}.cyan{border-color:#00bfff;color:#6ee5ff}
+.speed{position:fixed;bottom:93px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:bold;font-size:14px}
+#notice{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);background:#06152ddd;border:1px solid #6c86a9;border-radius:12px;padding:12px 18px;color:white;z-index:8;text-align:center;display:none}
+#help{position:fixed;z-index:9;inset:12% 8%;background:#0a1428f5;color:#fff;border:1px solid #53627d;border-radius:18px;padding:20px;display:none;overflow:auto}
+#help h2{color:#ffd52e;margin-top:0}#help button{float:right}
+@media(max-width:430px){.stats{font-size:12px;min-width:185px}.map{width:110px}.btn{height:58px;min-width:48px;padding:6px 9px}.steer{width:57px;height:57px}.speed{bottom:84px;font-size:12px}.bottom{bottom:9px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div class="hud top">
+ <div><div class="panel stats"><span class="yellow" id="place">TELUKNAGA</span>　<span class="green" id="money">Rp23.905</span><br>👥 <span id="pass">2/10</span>　⛽ <span id="fuel">100%</span></div>
+ <div class="menu"><button class="chip" id="menuBtn">☰ Menu</button><button class="chip" id="soundBtn">🔊 ON</button></div></div>
+ <div class="panel map"><b>GPS • TELUKNAGA</b><svg viewBox="0 0 120 70"><path d="M5 50 L28 10 55 20 80 5 112 30 100 62 55 55 5 50 M28 10 L55 55 M55 20 L112 30 M5 50 L100 62" fill="none" stroke="#b7c7d8" stroke-width="3"/><circle cx="57" cy="39" r="5" fill="#ffb400"/><circle cx="20" cy="30" r="3" fill="#00d69a"/><circle cx="92" cy="16" r="3" fill="#00d69a"/></svg><span id="destination">Pasar Anyar • 1.2 km</span></div>
+</div>
+<div class="hud speed panel" id="speed">0 KM/J　 |　 G1　 |　 850 RPM　 |　 Kamera: Belakang</div>
+<div class="hud bottom">
+ <div class="controls"><button class="btn steer" id="left">◀</button><button class="btn steer" id="right">▶</button></div>
+ <div class="controls"><button class="btn small" id="cam">KAMERA</button><button class="btn small" id="door">PINTU</button><button class="btn small" id="horn">KLAKSON</button><button class="btn" id="reverse">R</button><button class="btn brake" id="brake">REM</button><button class="btn gas" id="gas">GAS</button></div>
+</div>
+<div id="notice"></div>
+<div id="help"><button class="chip" id="closeHelp">TUTUP ✕</button><h2>ANTONI ANGKOT SIMULATOR</h2><p><b>Petunjuk:</b> tahan GAS untuk berjalan, tahan REM untuk mengurangi kecepatan, gunakan tombol kiri/kanan untuk belok.</p><p>Tekan KAMERA untuk mengganti sudut pandang. Tekan PINTU untuk simulasi pintu penumpang.</p><p>Versi prototipe 3D offline-ready setelah library Three.js berhasil dimuat. Untuk menjalankan, perangkat memerlukan koneksi internet saat mengambil Three.js dari CDN.</p></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91c8ee);scene.fog=new THREE.Fog(0x91c8ee,100,360);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x536044,2));
+const sun=new THREE.DirectionalLight(0xfff0d5,2.2);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const asphalt=mat(0x30363b),grass=mat(0x3d7040),white=mat(0xe8e7df),green=mat(0x009b53,.38),yellow=mat(0xffd21c,.4),black=mat(0x101820),glass=new THREE.MeshStandardMaterial({color:0x153c46,roughness:.18,metalness:.15,transparent:true,opacity:.78}),chrome=mat(0xb9c6ce,.25,.8),red=mat(0xd51e2b),rubber=mat(0x17191b);
+function box(parent,w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function ground(w,d,x,z,material){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);o.rotation.x=-Math.PI/2;o.position.set(x,-.08,z);o.receiveShadow=true;scene.add(o);return o}
+ground(500,500,0,0,grass);ground(15,420,0,0,asphalt);
+for(let z=-200;z<220;z+=12){box(scene,.16,.025,5,0,.015,z,white)}
+for(const x of [-7.35,7.35])box(scene,.22,.15,420,x,.05,0,white);
+// simple town buildings
+for(let z=-170;z<180;z+=24)for(const side of [-1,1]){let x=side*(13+Math.random()*8),w=8+Math.random()*5,h=5+Math.random()*5;let b=box(scene,w,h,10,x,h/2,z,mat([0xd8c6a8,0xbac8cc,0xe3d6c1,0xc3b8a7][Math.floor(Math.random()*4)]));box(scene,w+.2,.35,10.2,x,h+.15,z,mat(0x55545a));for(let wx=-2;wx<=2;wx+=2)box(scene,1.1,1.3,.08,x+wx,2.5,z+5.06,glass)}
+// roadside trees
+for(let z=-180;z<190;z+=17)for(const side of [-1,1]){let x=side*(10+Math.random()*4);let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2.5,7),mat(0x69452a));trunk.position.set(x,1.2,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,9,7),mat(0x28713b));crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown)}
+// monument ahead
+const base=new THREE.Mesh(new THREE.CylinderGeometry(5,6,.5,32),mat(0xd4d7d6));base.position.set(0,.25,-48);scene.add(base);
+const pillar=box(scene,2.5,12,2.5,0,6.5,-48,mat(0x1747a2));pillar.rotation.z=-.04;
+const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.22,12,48),mat(0xd6a52b,.25,.7));ring.position.set(0,13,-48);scene.add(ring);
+// player angkot group
+const car=new THREE.Group();scene.add(car);car.position.set(0,0,8);
+const body=new THREE.Group();car.add(body);
+// lower yellow skirt, green body, rounded-looking layered panels
+box(body,3.15,.65,6.2,0,.75,0,yellow);
+box(body,3.05,1.45,5.95,0,1.72,0,green);
+box(body,3.02,.18,5.98,0,1.12,0,white);
+box(body,3.02,.12,5.98,0,2.48,0,yellow);
+// roof and cabin
+box(body,2.92,.22,5.2,0,3.35,-.15,green);
+box(body,2.88,.18,5.1,0,3.48,-.15,yellow);
+// windshield front (front is -z)
+const wind=box(body,2.62,1.12,.08,0,2.65,-2.98,glass);wind.rotation.x=-.12;
+box(body,2.62,1.05,.08,0,2.62,2.98,glass);
+for(const x of [-1.54,1.54]){box(body,.12,1.55,5.5,x,2.45,0,green);box(body,.1,.18,5.45,x,1.6,0,white)}
+// side window sections
+for(const side of [-1,1])for(let z=-2.05;z<=2.1;z+=1.35){box(body,.07,.95,1.12,side*1.57,2.68,z,glass);box(body,.09,.08,1.2,side*1.59,3.18,z,green)}
+// bumpers, grille, lamps
+box(body,3.2,.25,.22,0,.58,-3.12,chrome);box(body,3.2,.25,.22,0,.58,3.12,chrome);
+box(body,1.15,.38,.06,0,1.25,-3.08,black);
+for(const x of [-1.15,1.15]){box(body,.48,.32,.1,x,1.5,-3.1,white);box(body,.42,.2,.08,x,.9,-3.11,red);box(body,.12,.45,.12,x*1.45,2.1,-2.7,chrome)}
+// side mirrors
+for(const s of [-1,1]){box(body,.12,.12,.65,s*1.68,2.8,-2.5,black);box(body,.28,.2,.12,s*1.8,2.85,-2.5,chrome)}
+// sliding door seam and handle
+box(body,.025,1.75,.035,1.59,1.85,.65,black);box(body,.05,.08,.12,1.64,2.2,.4,chrome);
+// seats visible through windows
+for(let z=-1.8;z<2;z+=1.15){box(body,2.1,.22,.65,0,1.55,z,mat(0x253b31));for(const x of [-.85,.85])box(body,.65,.85,.18,x,2.05,z+.22,mat(0x253b31))}
+const wheels=[];
+for(const x of [-1.58,1.58])for(const z of [-2.05,2.05]){const wheel=new THREE.Group();wheel.position.set(x,.65,z);const tire=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.34,20),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;wheel.add(tire);const rim=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.36,16),chrome);rim.rotation.z=Math.PI/2;wheel.add(rim);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.38,12),mat(0x555d66,.3,.7));hub.rotation.z=Math.PI/2;wheel.add(hub);car.add(wheel);wheels.push(wheel)}
+// rear license plate
+box(body,1,.22,.04,0,.83,3.14,mat(0x17251c));
+let speed=0,steer=0,heading=0,camMode=0,doorOpen=false,fuel=100,money=23905,dist=0;const keys={gas:false,brake:false,left:false,right:false,reverse:false};
+function bindHold(id,key){const el=document.getElementById(id);const down=e=>{e.preventDefault();keys[key]=true;el.classList.add('active')},up=e=>{e.preventDefault();keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,up))}
+bindHold('gas','gas');bindHold('brake','brake');bindHold('left','left');bindHold('right','right');bindHold('reverse','reverse');
+document.getElementById('cam').onclick=()=>{camMode=(camMode+1)%3;show('Kamera diubah')};
+document.getElementById('door').onclick=()=>{doorOpen=!doorOpen;show(doorOpen?'Pintu penumpang dibuka':'Pintu penumpang ditutup')};
+document.getElementById('horn').onclick=()=>show('Tiiiin! • Klakson');
+document.getElementById('menuBtn').onclick=()=>document.getElementById('help').style.display='block';
+document.getElementById('closeHelp').onclick=()=>document.getElementById('help').style.display='none';
+let sound=true;document.getElementById('soundBtn').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊 ON':'🔇 OFF'};
+function show(t){const n=document.getElementById('notice');n.textContent=t;n.style.display='block';clearTimeout(show.t);show.t=setTimeout(()=>n.style.display='none',1300)}
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key==='s')keys.brake=true;if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true});
+addEventListener('keyup',e=>{if(['ArrowUp','w'].includes(e.key))keys.gas=false;if(['ArrowDown','s'].includes(e.key))keys.brake=false;if(['ArrowLeft','a'].includes(e.key))keys.left=false;if(['ArrowRight','d'].includes(e.key))keys.right=false});
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+if(keys.gas)speed=Math.min(95,speed+25*dt);else speed=Math.max(0,speed-7*dt);
+if(keys.brake)speed=Math.max(0,speed-48*dt);
+if(keys.reverse)speed=Math.max(-22,speed-20*dt);
+if(keys.left)steer=Math.min(1,steer+2.5*dt);else if(keys.right)steer=Math.max(-1,steer-2.5*dt);else steer*=.9;
+heading+=steer*speed*.00075;car.rotation.y=heading;
+const forward=new THREE.Vector3(Math.sin(heading),0,-Math.cos(heading));car.position.addScaledVector(forward,speed*dt*.12);dist+=Math.abs(speed)*dt*.12;fuel=Math.max(0,100-dist*.008);
+wheels.forEach(w=>{w.rotation.x+=speed*dt*.045});
+if(camMode===0){const offset=new THREE.Vector3(0,7,13).applyAxisAngle(new THREE.Vector3(0,1,0),heading);camera.position.lerp(car.position.clone().add(offset),.09);camera.lookAt(car.position.x,1.8,car.position.z-3)}
+else if(camMode===1){const p=new THREE.Vector3(0,3.05,-.7).applyAxisAngle(new THREE.Vector3(0,1,0),heading).add(car.position);camera.position.copy(p);camera.lookAt(p.clone().add(forward))}
+else{const p=car.position.clone().add(new THREE.Vector3(0,13,0));camera.position.lerp(p,.1);camera.lookAt(car.position)}
+document.getElementById('speed').textContent=Math.round(Math.abs(speed))+' KM/J　 |　 G'+(speed>55?3:speed>25?2:1)+'　 |　 '+Math.round(850+Math.abs(speed)*35)+' RPM　 |　 Kamera: '+['Belakang','Kabin','Atas'][camMode];
+document.getElementById('fuel').textContent=Math.round(fuel)+'%';document.getElementById('place').textContent=dist>250?'JALAN TELUKNAGA':'PASAR ANYAR';
+renderer.render(scene,camera)}
+const clock=new THREE.Clock();camera.position.set(0,7,20);animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>

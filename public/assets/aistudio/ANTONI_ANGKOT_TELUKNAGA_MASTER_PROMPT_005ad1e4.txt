@@ -1,0 +1,210 @@
+MASTER PROMPT — ANTONI ANGKOT TELUKNAGA 3D
+REALISTIC OPEN-WORLD ANGKOT SIMULATOR
+Developer: ANTONI
+Tagline: Jelajahi Teluknaga, Jadi Sopir Angkot Sebenarnya.
+
+ROLE
+Act as a senior game development team: game architect, Three.js/WebGL developer, GIS engineer, vehicle-physics programmer, AI traffic programmer, 3D environment artist, UI/UX designer, QA engineer, and Android performance specialist.
+
+MISSION
+Build a genuinely playable 3D open-world angkot driving simulator for Chrome on Android. The world must represent the real Kecamatan Teluknaga, Kabupaten Tangerang, Banten, using verifiable geographic data. Do not deliver only a mockup, static scene, or fake buttons. Build in tested stages and clearly distinguish implemented features from placeholders.
+
+NON-NEGOTIABLE TRUTHFULNESS
+- Use actual geographic source data for roads, boundaries, waterways, buildings, and points of interest wherever available.
+- Preferred sources: OpenStreetMap (OSM), Overpass API, official administrative boundary datasets, and verified local references.
+- Never invent coordinates, road geometry, village boundaries, or landmark positions and call them real.
+- If source data is missing, label the area or object “belum terverifikasi” and use a clearly marked placeholder only if needed.
+- Do not claim exact building likeness without photo/reference verification.
+- Keep source attribution and data timestamps in the project documentation.
+- Do not scrape services in ways that violate their terms. Respect API rate limits and cache data.
+
+GEOGRAPHIC SCOPE
+Cover all 13 villages of Kecamatan Teluknaga:
+1. Teluknaga
+2. Bojong Renged
+3. Kampung Melayu Barat
+4. Kampung Melayu Timur
+5. Kebon Cau
+6. Babakan Asem
+7. Tanjung Burung
+8. Tanjung Pasir
+9. Tegal Angus
+10. Pangkalan
+11. Kampung Besar
+12. Lemo
+13. Muara
+
+First obtain and verify the official district boundary and village boundaries. Do not rely on guessed center coordinates. Create a coverage report showing which villages and road segments have verified data. Make one continuous world with connected roads, not 13 isolated maps.
+
+GIS AND MAP PIPELINE
+- Download or query OSM road/building/waterway/landuse/POI data for the verified district boundary.
+- Use Overpass queries in manageable geographic tiles; handle timeout, missing features, and rate limits.
+- Preserve OSM IDs, tags, geometry, and source metadata.
+- Convert WGS84 longitude/latitude to a local metric coordinate system suitable for the district; document the projection and origin.
+- Convert road centerlines to road meshes with widths derived from tags where possible; otherwise use a clearly documented estimated width.
+- Preserve road direction and one-way tags.
+- Build junctions, intersections, bridges, culverts, and connected road graph.
+- Build a route graph for vehicle navigation and AI traffic.
+- Create a minimap from the same world coordinates used by the 3D scene.
+- Provide a data refresh/import tool and an offline cached dataset.
+- Add a source-data validator that detects disconnected road segments, invalid coordinates, missing village coverage, and overlapping geometry.
+
+WORLD ENVIRONMENT
+Create a believable north-coast Tangerang environment, not a generic modern city:
+- Indonesian village houses and dense/semi-dense settlements.
+- Small shops, warungs, kiosks, markets, workshops, schools, places of worship, public facilities, and local government buildings when verified.
+- Tropical trees, palms, shrubs, roadside plants, open plots, fields, drainage channels, rivers, ponds, and coastal vegetation where supported by data.
+- Roadside electrical poles and overhead cables, street lights, fences, gates, signs, sidewalks, shoulders, and drainage.
+- Coastal and fishing-village atmosphere toward Tanjung Pasir and other verified coastal areas.
+- Local road variation: asphalt, concrete, patched surfaces, narrow lanes, speed bumps, and pothole-like visual details only where suitable.
+- Avoid inventing a landmark or placing it in the wrong village. Use neutral building models until verified.
+
+ROAD SYSTEM
+Support main roads, connecting roads, village streets, local lanes, and narrow alleys. Build realistic road widths, lane markings, curbs, shoulders, drains, signs, intersections, and road surfaces. Roads must be drivable and connected. Keep left-hand traffic consistent with Indonesia. Make junction geometry navigable by both player and AI.
+
+VEHICLES
+Create several Indonesian angkot variants inspired by the uploaded visual references:
+- Blue, green, yellow, and white-red variants.
+- Distinct route signage and paint schemes, without falsely claiming an official route livery.
+- Detailed exterior: body, windows, sliding door, mirrors, lights, bumpers, wheels, rims, plates, and route board.
+- Detailed interior: steering wheel, dashboard, gauges, gear selector, pedals, driver seat, passenger seats, grab rails, door, and rear-view mirror.
+- Use separate GLB/GLTF models or modular geometry, not one flat image.
+- Add wheel rotation, steering animation, suspension movement, doors, headlights, brake lights, indicators, and reverse lights.
+- Include configurable vehicle handling and transmission options.
+
+VEHICLE PHYSICS
+Implement believable, controllable driving:
+- Acceleration, braking, reverse, steering, steering limits, turning radius, tire grip, friction, suspension, weight transfer approximation, gear ratios, engine braking, and speed limits.
+- Distinct handling for each vehicle.
+- Road bumps should affect the vehicle subtly.
+- Add collision detection and damage feedback without making the game frustrating.
+- Provide automatic and manual transmission modes.
+- Tune for mobile controls and frame rate; document any simplified physics.
+
+CAMERAS
+Provide third-person chase, cockpit, dashboard, front, side, and free camera modes. Touch-drag camera rotation must work on mobile. Prevent camera clipping through ground and nearby geometry. Cockpit view must show the steering wheel and dashboard.
+
+AI TRAFFIC AND PEDESTRIANS
+Add motorcycles, cars, buses, trucks, delivery vehicles, and other angkot. AI must follow the road graph, obey one-way roads, keep safe spacing, slow for turns, stop appropriately at junctions, and avoid collisions. Pedestrians should use sidewalks or safe walking areas and not wander through buildings. Use traffic density settings for mobile performance.
+
+PASSENGER GAMEPLAY
+- Spawn passengers at defined stops or sensible, clearly marked pickup points.
+- Player stops, opens the door, boards passengers, drives, drops them off, and receives fares.
+- Track passenger count and vehicle capacity.
+- Prevent boarding when full.
+- Add simple, mobile-friendly passenger animations and Indonesian NPC clothing variations.
+- Do not spawn passengers in the middle of traffic lanes.
+
+ROUTES AND GPS
+Allow selection of start point, destination, and route. Use the same verified road graph as the world and AI. GPS/minimap must show player position, heading, route line, destination, distance, turn guidance, and rerouting when possible. If routing service is unavailable, use the locally cached graph. Never draw a route through nonexistent roads. Show village names when entering a verified village boundary. Include route names only when verified; otherwise label routes as custom gameplay routes.
+
+LANDMARKS
+Build public facilities and landmarks only from verified data and references. Prioritize transport points, markets, village offices, district office, schools, health facilities, mosques, bridges, public places, settlements, and coastal points. Keep unverified models generic and label them as approximations in the editor or documentation.
+
+TIME, WEATHER, AUDIO
+Add a day/night cycle (morning, noon, afternoon, night) and weather (clear, cloudy, light rain, heavy rain). Weather affects lighting, wet-road appearance, wipers, and audio. Add original or properly licensed sounds: engine, starter, horn, brakes, door, indicators, traffic, motorcycles, ambience, rain, and passenger sounds. Do not use copyrighted music without permission.
+
+UI AND MOBILE CONTROLS
+Create a professional Indonesian-language interface:
+Main menu: Mulai, Garasi, Pilih Angkot, Pilih Lokasi, Pilih Trayek, Pengaturan, Tentang.
+In-game HUD: speedometer, RPM, fuel, GPS/minimap, passenger count, balance, time, lights, and indicators.
+Touch controls: steering wheel or left/right, throttle, brake, reverse, horn, indicators, lights, camera, door, and interaction.
+All controls must work, have visible pressed states, and support responsive phone layouts. Avoid tiny controls.
+
+ECONOMY AND PROGRESSION
+Award fares for completed passenger trips, with optional bonuses for safe driving and completing routes. Use earnings for fuel, maintenance, vehicle purchases, and cosmetic upgrades. Save progress locally. Keep all prices configurable and label them as fictional game economy values.
+
+SAVE AND OFFLINE
+Use IndexedDB for larger save/data sets and LocalStorage only for small preferences. Save vehicle ownership, balance, player location, selected vehicle, progress, settings, and last route. Add a PWA manifest and service worker for caching the app shell and permitted assets. Explain which features require internet (initial map-data acquisition, optional routing, remote assets) and which work offline after caching. Never promise full offline operation if external data or assets are still required.
+
+TECH STACK
+Recommended:
+- Three.js for 3D rendering.
+- JavaScript modules or TypeScript if the environment supports it.
+- OpenStreetMap data and Overpass API for geographic source data.
+- MapLibre GL JS only if a map overlay is needed; do not duplicate map rendering unnecessarily.
+- GLB/GLTF for 3D assets.
+- IndexedDB for local persistence.
+- Web Audio API for audio.
+- Vite or a similarly simple build tool if needed.
+Choose a maintainable architecture and explain dependencies. Do not use a heavyweight engine if it prevents reliable Android browser delivery.
+
+PROJECT STRUCTURE
+Create a clean structure such as:
+- index.html
+- package.json
+- public/manifest.json
+- public/service-worker.js
+- src/main.js
+- src/game/Game.js
+- src/world/World.js
+- src/gis/DataLoader.js
+- src/gis/CoordinateSystem.js
+- src/world/RoadBuilder.js
+- src/world/BuildingBuilder.js
+- src/world/ChunkManager.js
+- src/vehicles/Vehicle.js
+- src/vehicles/VehiclePhysics.js
+- src/traffic/TrafficManager.js
+- src/passengers/PassengerManager.js
+- src/navigation/GPS.js
+- src/audio/AudioManager.js
+- src/weather/WeatherSystem.js
+- src/ui/HUD.js
+- src/save/SaveManager.js
+- public/assets/
+- data/osm/
+- docs/
+
+Do not create empty files just to imitate this structure. Every module must have a working responsibility. Keep modules small and document how they connect.
+
+PERFORMANCE
+Target Chrome Android. Use chunk streaming, LOD, instancing, frustum culling, sensible texture sizes, compressed assets where supported, limited real-time shadows, and configurable draw distance. Add Low, Medium, High, and Ultra graphics settings. Detect WebGL support and show a useful error if unavailable. Keep a fallback mode for weaker phones. Avoid loading the entire high-detail world at once.
+
+QUALITY ASSURANCE
+Test and report:
+1. All 13 village areas are represented by verified boundaries or explicitly marked missing data.
+2. Road network imports without invalid coordinates.
+3. Road graph connectivity and route finding work.
+4. Vehicle drives, turns, reverses, and brakes.
+5. Camera modes work.
+6. GPS and minimap align with the 3D world.
+7. AI vehicles follow roads and respect one-way tags.
+8. Passenger boarding and drop-off work.
+9. Economy and save/load work.
+10. Mobile touch controls work.
+11. No major console errors.
+12. The game can be opened in Chrome Android.
+
+Do not say a test passed unless it was actually run. Include a known-limitations list.
+
+DEVELOPMENT WORKFLOW — IMPORTANT
+Work in milestones. Do not attempt to output an enormous untested codebase in one response.
+
+Milestone 1: Inspect available data sources, obtain/verify the district and village boundaries, create a GIS coverage report, and import a small real road-data sample.
+Milestone 2: Build coordinate conversion, road graph, and a drivable 3D road scene.
+Milestone 3: Add environment props and village-specific scene streaming.
+Milestone 4: Add one fully controllable angkot with cockpit and third-person cameras.
+Milestone 5: Add GPS/minimap and route selection.
+Milestone 6: Add traffic AI and pedestrians.
+Milestone 7: Add passenger gameplay, fares, fuel, and save system.
+Milestone 8: Add weather, time, sound, and polish.
+Milestone 9: Optimize and test on Android Chrome.
+
+At the end of each milestone:
+- List files created or changed.
+- Explain how to run the project.
+- State what is genuinely working.
+- State what remains incomplete.
+- Provide test steps.
+- Preserve all previously working features.
+- Do not silently replace real map data with invented geometry.
+
+FIRST ACTION
+Start with Milestone 1 only. Verify the official geographic extent and village coverage of Kecamatan Teluknaga, fetch real OSM data within that boundary, and report data quality and gaps. Then build the smallest runnable proof that displays the imported road network in a 3D scene. Do not claim the full game is complete at this stage.
+
+Use the uploaded asset-sheet images as visual direction for colors, angkot variants, UI, props, and environment style. Treat them as concept references, not as authoritative geographic maps or individual production-ready 3D assets.
+
+PROJECT NAME: ANTONI ANGKOT TELUKNAGA 3D
+DEVELOPER: ANTONI
+TAGLINE: JELAJAHI TELUKNAGA, JADI SOPIR ANGKOT SEBENARNYA.
